@@ -22,3 +22,22 @@ export const ledger = {
 
 export const aging = (bid, params) => api.get(`/businesses/${bid}/aging`, { params }).then((r) => r.data);
 ledger.aging = aging;
+
+export const dashboard = {
+  monthly: (bid, months = 12) => api.get(`/businesses/${bid}/dashboard/monthly`, { params: { months } }).then((r) => r.data.items),
+  overdue: (bid) => api.get(`/businesses/${bid}/dashboard/overdue`).then((r) => r.data.items),
+};
+
+/** Downloads a report in csv, xlsx or pdf using the auth header, then saves it. */
+export async function downloadReport(bid, key, format, params = {}) {
+  const res = await api.get(`/businesses/${bid}/reports/${key}`, { params: { format, ...params }, responseType: 'blob' });
+  const match = /filename="([^"]+)"/.exec(res.headers['content-disposition'] || '');
+  const url = URL.createObjectURL(res.data);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = match ? match[1] : `${key}-${new Date().toISOString().slice(0, 10)}.${format}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
