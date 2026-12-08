@@ -97,6 +97,13 @@ describe('payables aging', () => {
     expect(res.body.parties[0].party_name).toBe('Vendor');
   });
 
+  it('defaults to today when as_of is omitted', async () => {
+    const s = await setup('ap-default');
+    const res = await s.get('/aging?type=receivable');
+    expect(res.status).toBe(200);
+    expect(res.body.as_of).toBe(new Date().toISOString().slice(0, 10));
+  });
+
   it('rejects an invalid type or date', async () => {
     const s = await setup('ap-bad');
     expect((await s.get('/aging?type=nope')).status).toBe(400);

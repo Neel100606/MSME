@@ -15,6 +15,7 @@ const aging = require('../aging/routes');
 const documents = require('../documents/routes');
 const dashboard = require('../dashboard/routes');
 const reports = require('../reports/routes');
+const ml = require('../ml/routes');
 
 /**
  * Everything under /api/businesses/:businessId/... is business-scoped.
@@ -36,5 +37,6 @@ router.use('/aging', aging);
 router.use('/documents', documents);
 router.use('/dashboard', dashboard);
 router.use('/reports', reports);
+router.use('/ml', ml);
 
 module.exports = router;

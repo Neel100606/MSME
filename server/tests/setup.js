@@ -5,3 +5,7 @@ process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || process.env.DATABASE
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
   process.env.JWT_SECRET = 'test_secret_test_secret_test_secret_123456';
 }
+
+// The ML tests run against a mock of the Python service on a fixed local port.
+process.env.AI_SERVICE_URL = 'http://127.0.0.1:8799';
+process.env.AI_SERVICE_TOKEN = 'mock_service_token_0123456789';

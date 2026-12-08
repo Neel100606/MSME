@@ -41,3 +41,10 @@ export async function downloadReport(bid, key, format, params = {}) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
+
+export const ml = {
+  status: (bid) => api.get(`/businesses/${bid}/ml/status`).then((r) => r.data),
+  cashForecast: (bid, horizon) => api.get(`/businesses/${bid}/ml/cash-forecast`, { params: { horizon } }).then((r) => r.data),
+  customerRisk: (bid) => api.get(`/businesses/${bid}/ml/customer-risk`).then((r) => r.data.items),
+  expenseAnomalies: (bid) => api.get(`/businesses/${bid}/ml/expense-anomalies`).then((r) => r.data),
+};
