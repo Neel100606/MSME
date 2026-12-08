@@ -1,4 +1,5 @@
-import { Link, Navigate, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Outlet, useMatch, useNavigate } from 'react-router-dom';
+import NotificationBell from './NotificationBell';
 import { useAuth } from '../context/AuthContext';
 import { useBusiness } from '../context/BusinessContext';
 
@@ -13,6 +14,8 @@ export default function AppLayout() {
   const { user, logout } = useAuth();
   const { businesses, active, selectBusiness } = useBusiness();
   const navigate = useNavigate();
+  const match = useMatch('/b/:businessId/*');
+  const currentBusinessId = match?.params.businessId;
 
   return (
     <div className="min-h-screen">
@@ -38,6 +41,7 @@ export default function AppLayout() {
               </select>
             </label>
           )}
+          {currentBusinessId && <NotificationBell key={currentBusinessId} businessId={currentBusinessId} />}
           <Link to="/businesses" className="text-slate-600 hover:underline">All businesses</Link>
           <span className="text-slate-500">{user?.full_name}</span>
           <button onClick={() => { logout(); navigate('/login'); }}

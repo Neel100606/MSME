@@ -22,7 +22,12 @@ function startMock(port = 8799) {
           committed_balance: body.opening_balance, run_rate_balance: body.opening_balance,
           run_rate_low: body.opening_balance, run_rate_high: body.opening_balance,
         }));
-        return res.end(JSON.stringify({ method: 'mock', horizon_days: body.horizon_days, points, shortage: null, caveats: [] }));
+        const owed = body.scheduled_payments.reduce((t, p) => t + p.amount, 0);
+        const shortage = owed > body.opening_balance ? {
+          first_day: body.scheduled_payments[0].day, projected_balance: body.opening_balance - owed,
+          days_from_now: 1, suggested_actions: ['Chase overdue invoices first.'],
+        } : null;
+        return res.end(JSON.stringify({ method: 'mock', horizon_days: body.horizon_days, points, shortage, caveats: [] }));
       }
       if (req.url === '/v1/delay-risk') {
         return res.end(JSON.stringify({ items: body.customers.map((c) => ({

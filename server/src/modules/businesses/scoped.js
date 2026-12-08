@@ -17,6 +17,7 @@ const dashboard = require('../dashboard/routes');
 const reports = require('../reports/routes');
 const ml = require('../ml/routes');
 const copilot = require('../copilot/routes');
+const notifications = require('../notifications/routes');
 
 /**
  * Everything under /api/businesses/:businessId/... is business-scoped.
@@ -40,5 +41,6 @@ router.use('/dashboard', dashboard);
 router.use('/reports', reports);
 router.use('/ml', ml);
 router.use('/copilot', copilot);
+router.use('/notifications', notifications);
 
 module.exports = router;

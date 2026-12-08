@@ -52,3 +52,10 @@ export const ml = {
 export const copilot = {
   ask: (bid, question) => api.post(`/businesses/${bid}/copilot/ask`, { question }).then((r) => r.data),
 };
+
+export const notifications = {
+  list: (bid) => api.get(`/businesses/${bid}/notifications`).then((r) => r.data),
+  refresh: (bid) => api.post(`/businesses/${bid}/notifications/refresh`).then((r) => r.data),
+  read: (bid, id) => api.post(`/businesses/${bid}/notifications/${id}/read`),
+  readAll: (bid) => api.post(`/businesses/${bid}/notifications/read-all`),
+};
