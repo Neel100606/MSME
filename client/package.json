@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test:e2e": "node e2e/run.mjs",
     "test:e2e:phase2": "node e2e/phase2.mjs",
-    "test:e2e:phase3": "node e2e/phase3.mjs"
+    "test:e2e:phase3": "node e2e/phase3.mjs",
+    "test:e2e:phase4": "node e2e/phase4.mjs"
   },
   "dependencies": {
     "axios": "^1.22.0",

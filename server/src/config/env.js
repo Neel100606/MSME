@@ -11,6 +11,8 @@ const schema = z.object({
   JWT_EXPIRES_IN: z.string().default('12h'),
   STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
   LOCAL_STORAGE_DIR: z.string().default('./storage-data'),
+  S3_BUCKET: z.string().default(''),
+  S3_REGION: z.string().default('ap-south-1'),
   AI_SERVICE_URL: z.string().default('http://localhost:8000'),
   AI_SERVICE_TOKEN: z.string().default(''),
 });

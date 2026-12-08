@@ -12,7 +12,13 @@ const PG_MAP = {
 function errorHandler(err, _req, res, _next) {
   let status = err.status || 500;
   let message = err.message;
-  if (PG_MAP[err.code]) {
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    status = 413;
+    message = 'File is larger than the 10 MB limit';
+  } else if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+    status = 400;
+    message = 'Upload a single file in the "file" field';
+  } else if (PG_MAP[err.code]) {
     [status, message] = PG_MAP[err.code];
   }
   if (status >= 500) console.error(err);
