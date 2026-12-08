@@ -9,3 +9,5 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 // The ML tests run against a mock of the Python service on a fixed local port.
 process.env.AI_SERVICE_URL = 'http://127.0.0.1:8799';
 process.env.AI_SERVICE_TOKEN = 'mock_service_token_0123456789';
+
+// Keep the test suite from tripping rate limits; the limiter has its own dedicated test.

@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Throwaway database password for this run only; not a secret and not reused anywhere.
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}
+          POSTGRES_DB: msme_copilot_test
+          POSTGRES_USER: msme
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U msme -d msme_copilot_test"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+
+    env:
+      PG_PASSWORD: ci-${{ github.run_id }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate env files (runtime only, never committed)
+        run: |
+          AI_TOKEN="$(openssl rand -hex 24)"
+          JWT="$(openssl rand -hex 32)"
+          DB_URL="postgres://msme:${PG_PASSWORD}@localhost:5432/msme_copilot_test"
+          RO_URL="postgres://msme_readonly:${PG_PASSWORD}@localhost:5432/msme_copilot_test"
+          cat > server/.env <<EOF
+          NODE_ENV=test
+          PORT=4000
+          CLIENT_ORIGIN=http://localhost:5173
+          DATABASE_URL=${DB_URL}
+          TEST_DATABASE_URL=${DB_URL}
+          JWT_SECRET=${JWT}
+          JWT_EXPIRES_IN=1h
+          STORAGE_DRIVER=local
+          LOCAL_STORAGE_DIR=./storage-data
+          AI_SERVICE_URL=http://127.0.0.1:8000
+          AI_SERVICE_TOKEN=${AI_TOKEN}
+          EOF
+          cat > ai-service/.env <<EOF
+          AI_SERVICE_TOKEN=${AI_TOKEN}
+          SAFE_CASH_BALANCE=0
+          COPILOT_DATABASE_URL=${RO_URL}
+          TEST_OWNER_DATABASE_URL=${DB_URL}
+          TEST_COPILOT_DATABASE_URL=${RO_URL}
+          EOF
+          echo "COPILOT_DB_PASSWORD=${PG_PASSWORD}" >> "$GITHUB_ENV"
+
+      - name: Server dependencies, migrations, read-only role
+        working-directory: server
+        run: |
+          npm ci
+          npm run migrate
+          psql "postgres://msme:${PG_PASSWORD}@localhost:5432/msme_copilot_test" \
+            -v pw="$COPILOT_DB_PASSWORD" -f scripts/create_readonly_role.sql
+        env:
+          PGPASSWORD: ${{ env.PG_PASSWORD }}
+
+      - name: Server tests
+        working-directory: server
+        run: npm test
+
+      - name: AI service dependencies and tests
+        working-directory: ai-service
+        run: |
+          python -m venv .venv
+          ./.venv/bin/pip install -r requirements.txt
+          ./.venv/bin/python -m pytest -q
+
+      - name: Client build
+        working-directory: client
+        run: |
+          npm ci
+          npm run build
