@@ -3,7 +3,7 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-msme}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-msme_dev_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
       POSTGRES_DB: ${POSTGRES_DB:-msme_copilot}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"

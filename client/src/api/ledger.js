@@ -48,3 +48,7 @@ export const ml = {
   customerRisk: (bid) => api.get(`/businesses/${bid}/ml/customer-risk`).then((r) => r.data.items),
   expenseAnomalies: (bid) => api.get(`/businesses/${bid}/ml/expense-anomalies`).then((r) => r.data),
 };
+
+export const copilot = {
+  ask: (bid, question) => api.post(`/businesses/${bid}/copilot/ask`, { question }).then((r) => r.data),
+};

@@ -15,6 +15,7 @@ import AgingPage from './pages/ledger/AgingPage';
 import DocumentsPage from './pages/ledger/DocumentsPage';
 import ReportsPage from './pages/reports/ReportsPage';
 import InsightsPage from './pages/insights/InsightsPage';
+import CopilotPage from './pages/copilot/CopilotPage';
 
 export default function App() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
                 <Route path="/b/:businessId/documents" element={<DocumentsPage />} />
                 <Route path="/b/:businessId/reports" element={<ReportsPage />} />
                 <Route path="/b/:businessId/insights" element={<InsightsPage />} />
+                <Route path="/b/:businessId/copilot" element={<CopilotPage />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/businesses" replace />} />

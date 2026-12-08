@@ -5,7 +5,7 @@ const http = require('http');
  * exactly what the Express layer sent to the models.
  */
 function startMock(port = 8799) {
-  const state = { calls: [], failNext: false };
+  const state = { calls: [], failNext: false, failPaths: [] };
   const server = http.createServer((req, res) => {
     let raw = '';
     req.on('data', (c) => { raw += c; });
@@ -15,6 +15,7 @@ function startMock(port = 8799) {
       res.setHeader('content-type', 'application/json');
       if (req.url === '/health') return res.end(JSON.stringify({ status: 'ok' }));
       if (state.failNext) { state.failNext = false; res.statusCode = 500; return res.end('boom'); }
+      if (state.failPaths && state.failPaths.includes(req.url)) { res.statusCode = 500; return res.end('boom'); }
       if (req.url === '/v1/forecast') {
         const points = Array.from({ length: body.horizon_days }, (_, i) => ({
           day: new Date(Date.parse(body.as_of) + (i + 1) * 86400000).toISOString().slice(0, 10),
@@ -33,6 +34,17 @@ function startMock(port = 8799) {
         const flags = body.expenses.filter((e) => e.amount >= 50000)
           .map((e) => ({ expense_id: e.id, reasons: ['mock: large amount'], severity: 'review' }));
         return res.end(JSON.stringify({ flags, category_spikes: [], methods: ['mock'] }));
+      }
+      if (req.url === '/v1/copilot/intent') {
+        const q = body.question.toLowerCase();
+        const intent = q.includes('cash') && q.includes('enough') ? 'cash_forecast'
+          : q.includes('owes') ? 'top_debtors' : 'help';
+        const needs = intent === 'cash_forecast' ? ['forecast'] : [];
+        return res.end(JSON.stringify({ intent, params: intent === 'cash_forecast' ? { horizon: 7 } : {}, needs }));
+      }
+      if (req.url === '/v1/copilot/answer') {
+        state.lastAnswerRequest = body;
+        return res.end(JSON.stringify({ intent: body.intent, text: 'mock answer', facts: [] }));
       }
       res.statusCode = 404;
       res.end('{}');
