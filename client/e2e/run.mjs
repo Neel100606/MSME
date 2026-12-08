@@ -45,7 +45,9 @@ try {
     await page.click('button:has-text("Create business")');
     await page.waitForURL(/\/b\/\d+$/);
     await page.waitForSelector('h1:has-text("ABC Manufacturing")');
-    assert.match(await page.textContent('body'), /Opening cash balance: ₹50,000\.00/);
+    // Home now shows the summary; with no transactions the cash balance equals the opening balance.
+    await page.waitForSelector('text=Current cash balance');
+    assert.match(await page.textContent('section'), /Current cash balance₹50,000\.00/);
   });
 
   await check('create second business (ABC Trading) from the form', async () => {
