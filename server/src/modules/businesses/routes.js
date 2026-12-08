@@ -4,6 +4,7 @@ const { requireBusinessAccess } = require('../../middleware/businessScope');
 const { validate } = require('../../middleware/validate');
 const { createBusinessSchema, updateBusinessSchema } = require('./schemas');
 const service = require('./service');
+const scoped = require('./scoped');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -35,5 +36,8 @@ router.patch('/:businessId', requireBusinessAccess, validate(updateBusinessSchem
     next(err);
   }
 });
+
+// Business-scoped feature modules (customers, invoices, ...).
+router.use('/:businessId', scoped);
 
 module.exports = router;

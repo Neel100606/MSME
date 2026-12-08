@@ -1,0 +1,32 @@
+const express = require('express');
+const { requireBusinessAccess } = require('../../middleware/businessScope');
+
+const customers = require('../customers/routes');
+const suppliers = require('../suppliers/routes');
+const materials = require('../materials/routes');
+const expenseCategories = require('../expenseCategories/routes');
+const invoices = require('../invoices/routes');
+const bills = require('../bills/routes');
+const receipts = require('../receipts/routes');
+const supplierPayments = require('../supplierPayments/routes');
+const expenses = require('../expenses/routes');
+const summary = require('../summary/routes');
+
+/**
+ * Everything under /api/businesses/:businessId/... is business-scoped.
+ * requireBusinessAccess runs first, so a route can't be reached for a business the user doesn't own.
+ */
+const router = express.Router({ mergeParams: true });
+router.use(requireBusinessAccess);
+router.use('/customers', customers);
+router.use('/suppliers', suppliers);
+router.use('/materials', materials);
+router.use('/expense-categories', expenseCategories);
+router.use('/invoices', invoices);
+router.use('/bills', bills);
+router.use('/receipts', receipts);
+router.use('/supplier-payments', supplierPayments);
+router.use('/expenses', expenses);
+router.use('/summary', summary);
+
+module.exports = router;
