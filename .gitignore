@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+client/dist/
+server/coverage/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+ai-service/artifacts/*
+!ai-service/artifacts/.gitkeep
+
+# Local storage for uploaded documents
+server/storage-data/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.log
