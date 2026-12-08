@@ -69,7 +69,7 @@ export default function BusinessHome() {
       <nav className="flex flex-wrap gap-2 text-sm">
         {[['customers', 'Customers'], ['suppliers', 'Suppliers'], ['materials', 'Materials'],
           ['invoices', 'Invoices'], ['receipts', 'Receipts'], ['bills', 'Bills'],
-          ['supplier-payments', 'Supplier payments'], ['expenses', 'Expenses'], ['masters', 'Expense categories']]
+          ['supplier-payments', 'Supplier payments'], ['expenses', 'Expenses'], ['masters', 'Expense categories'], ['aging', 'Aging']]
           .map(([path, label]) => (
             <Link key={path} to={`/b/${businessId}/${path}`} className="rounded-md border bg-white px-3 py-1 hover:bg-slate-100">
               {label}

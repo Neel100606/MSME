@@ -11,6 +11,7 @@ const receipts = require('../receipts/routes');
 const supplierPayments = require('../supplierPayments/routes');
 const expenses = require('../expenses/routes');
 const summary = require('../summary/routes');
+const aging = require('../aging/routes');
 
 /**
  * Everything under /api/businesses/:businessId/... is business-scoped.
@@ -28,5 +29,6 @@ router.use('/receipts', receipts);
 router.use('/supplier-payments', supplierPayments);
 router.use('/expenses', expenses);
 router.use('/summary', summary);
+router.use('/aging', aging);
 
 module.exports = router;

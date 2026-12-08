@@ -11,6 +11,7 @@ import SuppliersPage from './pages/ledger/SuppliersPage';
 import DocumentPage, { invoiceKind, billKind } from './pages/ledger/DocumentPage';
 import PaymentPage, { receiptKind, supplierPaymentKind } from './pages/ledger/PaymentPage';
 import ExpensesPage from './pages/ledger/ExpensesPage';
+import AgingPage from './pages/ledger/AgingPage';
 
 export default function App() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
                 <Route path="/b/:businessId/receipts" element={<PaymentPage kind={receiptKind} />} />
                 <Route path="/b/:businessId/supplier-payments" element={<PaymentPage kind={supplierPaymentKind} />} />
                 <Route path="/b/:businessId/expenses" element={<ExpensesPage />} />
+                <Route path="/b/:businessId/aging" element={<AgingPage />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/businesses" replace />} />

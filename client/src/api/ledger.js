@@ -19,3 +19,6 @@ export const ledger = {
   unmapMaterial: (bid, supplierId, materialId) =>
     api.delete(`${base(bid)}/suppliers/${supplierId}/materials/${materialId}`),
 };
+
+export const aging = (bid, params) => api.get(`/businesses/${bid}/aging`, { params }).then((r) => r.data);
+ledger.aging = aging;
